@@ -2,9 +2,9 @@ In 1948 a third of American women were working or looking for work, against 87% 
 
 ## What stands out
 
-- **The gap between men and women has shrunk from 55 points to about 10.** It reached its narrowest, 9.9 points, in March 2026.
-- **Women's rate peaked at 60% in April 2000** and has not been back since. It passed 50% for the first time in June 1978.
-- **Women aged 25 to 54 set a record in March 2026: 78.5%.** The peak in 2000 was 77.3%. So the fall in the rate for all women since 2000 did not come from women in their main working years.
+- **The gap between men and women has shrunk from 55 points to about 10.** It has been about 10 points since 2024.
+- **Women's rate peaked at 60.3% in April 2000** and has been below 60% since April 2001. It passed 50% for the first time in June 1978.
+- **Women aged 25 to 54 are above their 2000 peak**: about 78% in 2026, against 77.3% in April 2000. So the fall in the rate for all women since 2000 did not come from women in their main working years.
 - **Men have been leaving for seventy years, and not only because more are retired.** Among men aged 25 to 54 the rate fell from 97% in 1948 to 89% in November 2026.
 
 ## Data
@@ -22,9 +22,9 @@ People in the armed forces, prisons and nursing homes are left out. Someone with
 ## Caveats
 
 - **October 2025 is blank.** The government shutdown stopped the survey that month.
-- **Small moves mean little.** The rates come from a sample survey. The March 2026 record for women aged 25 to 54 beat August 2024 by 0.1 points.
+- **Small moves mean little.** The rates come from a sample survey. A change of 0.1 or 0.2 points from one month to the next is noise.
 - **Recent years get revised.** Each January the Bureau recalculates the seasonal adjustment for the previous five years.
-- **Some steps are changes in the survey.** It was redesigned in January 1994, and new population estimates come in with each January's figures.
+- **Some steps are changes in the survey.** It was redesigned in January 1994, and new population estimates come in with each January's figures. Those of January 2026 lowered the overall rate by 0.4 points, so part of the drop from December 2025 is not real. Earlier months were not revised.
 
 ## Source and licence
 

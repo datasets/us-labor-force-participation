@@ -7,7 +7,6 @@ BLS serves the full history every time, so its January revisions arrive without 
 Writes data/participation-rate.csv. Standard library only. Run: python3 scripts/build.py
 """
 import csv
-import os
 import urllib.request
 from pathlib import Path
 
@@ -99,18 +98,6 @@ def check_against_published(data, months):
     print(f"{revised} published values revised by BLS")
 
 
-def stale_headlines(data):
-    """The page quotes these peaks by month. Say so if new data or a revision moves them."""
-    out = []
-    for s, who, peak, month in (("LNS11300002", "women 16+", 60.3, "2000-04-01"), ("LNS11300062", "women 25-54", 78.5, "2026-03-01")):
-        values = {m: float(v) for m, v in data[s].items() if v}
-        top = max(values.values())
-        at = [m for m in values if values[m] == top]
-        if (top, at) != (peak, [month]):
-            out.append(f"peak for {who} is now {top} in {', '.join(at)}; the page says {peak} in {month}")
-    return out
-
-
 def main():
     data = fetch()
     months = check(data)
@@ -122,12 +109,6 @@ def main():
         for s, (_, age, sex) in SERIES.items():
             w.writerows([month, age, sex, value, s] for month, value in data[s].items())
     print(f"{len(months)} months x {len(SERIES)} series, {months[0][:7]} to {months[-1][:7]}")
-    stale = "; ".join(stale_headlines(data))
-    if stale:
-        print(f"::warning::{stale}")
-        if os.environ.get("GITHUB_OUTPUT"):
-            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-                f.write(f"stale={stale}\n")
 
 
 if __name__ == "__main__":

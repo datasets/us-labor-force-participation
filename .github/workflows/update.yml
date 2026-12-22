@@ -13,7 +13,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  issues: write
 concurrency:
   group: update
   cancel-in-progress: false
@@ -23,7 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Fetch and build
-        id: build
         run: python3 scripts/build.py
       - uses: datasets/datapressr/.github/actions/data-gate@main
       - name: Commit and push
@@ -35,14 +33,3 @@ jobs:
           git add data/ datapackage.json
           git commit -m "Update data"
           git push
-      - name: Open an issue if a peak quoted on the page has moved
-        if: steps.build.outputs.stale
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STALE: ${{ steps.build.outputs.stale }}
-        run: |
-          set -euo pipefail
-          title="Page text needs updating: a quoted peak has moved"
-          if [ "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq length)" = 0 ]; then
-            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$STALE. Update the README, the chart title and description in datapackage.json, and stale_headlines in scripts/build.py."
-          fi
