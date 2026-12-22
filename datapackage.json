@@ -1,0 +1,539 @@
+{
+  "name": "us-labor-force-participation",
+  "title": "US Labor Force Participation Rate by Sex since 1948",
+  "description": "In 1948 a third of American women were working or looking for work, against 87% of men; now it is 57% of women and 67% of men. The US labor force participation rate for men, women and everyone, every month since January 1948, for all adults and for ages 25 to 54.",
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "Public domain: work of the US federal government (17 U.S.C. 105). Please credit the US Bureau of Labor Statistics.",
+      "path": "https://www.law.cornell.edu/uscode/text/17/105"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US Bureau of Labor Statistics, Current Population Survey, labor force participation rates, seasonally adjusted (series LNS11300000, LNS11300001, LNS11300002, LNS11300060, LNS11300061, LNS11300062)",
+      "path": "https://download.bls.gov/pub/time.series/ln/"
+    },
+    {
+      "title": "US Bureau of Labor Statistics, Current Population Survey: concepts and definitions",
+      "path": "https://www.bls.gov/cps/definitions.htm"
+    },
+    {
+      "title": "US Bureau of Labor Statistics, copyright information",
+      "path": "https://www.bls.gov/opub/copyright-information.htm"
+    }
+  ],
+  "keywords": [
+    "labor force participation rate",
+    "women in the workforce",
+    "female labor force participation",
+    "prime-age participation rate",
+    "men not in the labor force",
+    "gender gap in work",
+    "US jobs data",
+    "labour force participation United States"
+  ],
+  "status": "monitored",
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "participation-rate": {
+          "key": [
+            "month",
+            "age_group",
+            "sex"
+          ],
+          "dateField": "month",
+          "maxKeyLoss": 0,
+          "minRows": 5682
+        }
+      }
+    }
+  },
+  "resources": [
+    {
+      "name": "participation-rate",
+      "path": "data/participation-rate.csv",
+      "title": "US labor force participation rate by sex and age group, monthly since January 1948",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "month",
+          "age_group",
+          "sex"
+        ],
+        "fields": [
+          {
+            "name": "month",
+            "type": "date",
+            "description": "Month, written as its first day (2026-11-01 is November 2026)."
+          },
+          {
+            "name": "age_group",
+            "type": "string",
+            "description": "16 and over (all adults, with no upper age limit) or 25 to 54 (the main working years).",
+            "constraints": {
+              "enum": [
+                "16 and over",
+                "25 to 54"
+              ]
+            }
+          },
+          {
+            "name": "sex",
+            "type": "string",
+            "description": "All, Men or Women.",
+            "constraints": {
+              "enum": [
+                "All",
+                "Men",
+                "Women"
+              ]
+            }
+          },
+          {
+            "name": "participation_rate",
+            "type": "number",
+            "unit": "percent",
+            "description": "People working or actively looking for work as a percentage of the civilian population in the group, leaving out people in institutions such as prisons and nursing homes. Seasonally adjusted. Blank for October 2025, when no survey was taken."
+          },
+          {
+            "name": "series_id",
+            "type": "string",
+            "description": "The Bureau of Labor Statistics' own code for the series, for looking it up at the source."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "men-and-women",
+      "title": "The gap between US men and women in the labor force has shrunk from 55 points to about 10",
+      "description": "Share of men and women aged 16 and over who are working or looking for work, every month since January 1948, seasonally adjusted. No survey was taken in October 2025.",
+      "resources": [
+        "participation-rate"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "filter": "datum.age_group == '16 and over' && datum.sex != 'All'"
+          },
+          {
+            "calculate": "toDate(datum.month)",
+            "as": "t"
+          },
+          {
+            "calculate": "toNumber(datum.participation_rate)",
+            "as": "v"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "t",
+            "type": "temporal",
+            "scale": {
+              "type": "utc",
+              "nice": false
+            },
+            "axis": {
+              "title": null,
+              "format": "%Y",
+              "tickCount": 8,
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                0,
+                100
+              ]
+            },
+            "axis": {
+              "title": "Working or looking for work (%)",
+              "tickCount": 5
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2
+            },
+            "encoding": {
+              "color": {
+                "field": "sex",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "Women",
+                    "Men"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": null
+              },
+              "tooltip": [
+                {
+                  "field": "sex",
+                  "title": "Who"
+                },
+                {
+                  "field": "t",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y",
+                  "timeUnit": "utcyearmonth"
+                },
+                {
+                  "field": "v",
+                  "title": "Working or looking for work (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "t",
+                    "as": "tmax"
+                  },
+                  {
+                    "op": "min",
+                    "field": "t",
+                    "as": "tmin"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.t == datum.tmin"
+              },
+              {
+                "calculate": "datum.sex + ' ' + format(datum.v, '.0f') + '%'",
+                "as": "label"
+              },
+              {
+                "calculate": "datum.sex == 'Men' ? datum.v + 5 : datum.v - 6",
+                "as": "ly"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 2,
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "y": {
+                "field": "ly",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "label"
+              },
+              "color": {
+                "field": "sex",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "Women",
+                    "Men"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": null
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "t",
+                    "as": "tmax"
+                  },
+                  {
+                    "op": "min",
+                    "field": "t",
+                    "as": "tmin"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.t == datum.tmax"
+              },
+              {
+                "calculate": "datum.sex + ' ' + format(datum.v, '.0f') + '%'",
+                "as": "label"
+              },
+              {
+                "calculate": "datum.sex == 'Men' ? datum.v + 6 : datum.v - 7",
+                "as": "ly"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "fontSize": 13,
+              "fontWeight": "bold"
+            },
+            "encoding": {
+              "y": {
+                "field": "ly",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "label"
+              },
+              "color": {
+                "field": "sex",
+                "type": "nominal",
+                "scale": {
+                  "domain": [
+                    "Women",
+                    "Men"
+                  ],
+                  "range": [
+                    "#111827",
+                    "#8b929d"
+                  ]
+                },
+                "legend": null
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "women-25-to-54",
+      "title": "Women aged 25 to 54 set a record in 2026: 78.5% were working or looking for work",
+      "description": "Share of women aged 25 to 54 who are working or looking for work, every month since 1990, seasonally adjusted. The scale starts at 70%, so changes look larger than they would from zero. The gap is October 2025, when no survey was taken.",
+      "resources": [
+        "participation-rate"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.age_group == '25 to 54' && datum.sex == 'Women'"
+          },
+          {
+            "calculate": "toDate(datum.month)",
+            "as": "t"
+          },
+          {
+            "calculate": "toNumber(datum.participation_rate)",
+            "as": "v"
+          },
+          {
+            "filter": "utcyear(datum.t) >= 1990"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "t",
+            "type": "temporal",
+            "scale": {
+              "type": "utc",
+              "nice": false
+            },
+            "axis": {
+              "title": null,
+              "format": "%Y",
+              "tickCount": 8,
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                70,
+                80
+              ]
+            },
+            "axis": {
+              "title": "Working or looking for work (%)",
+              "tickCount": 5
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2,
+              "color": "#111827"
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "t",
+                  "type": "temporal",
+                  "title": "Month",
+                  "format": "%B %Y",
+                  "timeUnit": "utcyearmonth"
+                },
+                {
+                  "field": "v",
+                  "title": "Working or looking for work (%)",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "utcyear(datum.t) == 2000 && utcmonth(datum.t) == 3"
+              },
+              {
+                "calculate": "format(datum.v, '.1f') + '%, ' + utcFormat(datum.t, '%b %Y')",
+                "as": "label"
+              }
+            ],
+            "layer": [
+              {
+                "mark": {
+                  "type": "point",
+                  "filled": true,
+                  "size": 50,
+                  "color": "#111827",
+                  "opacity": 1
+                }
+              },
+              {
+                "mark": {
+                  "type": "text",
+                  "dy": -14,
+                  "align": "center",
+                  "dx": 0,
+                  "fontSize": 12,
+                  "color": "#111827"
+                },
+                "encoding": {
+                  "text": {
+                    "field": "label"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "transform": [
+              {
+                "filter": "utcyear(datum.t) == 2020 && utcmonth(datum.t) == 3"
+              },
+              {
+                "calculate": "format(datum.v, '.1f') + '%, ' + utcFormat(datum.t, '%b %Y')",
+                "as": "label"
+              }
+            ],
+            "layer": [
+              {
+                "mark": {
+                  "type": "point",
+                  "filled": true,
+                  "size": 50,
+                  "color": "#111827",
+                  "opacity": 1
+                }
+              },
+              {
+                "mark": {
+                  "type": "text",
+                  "dy": 16,
+                  "align": "center",
+                  "dx": 0,
+                  "fontSize": 12,
+                  "color": "#111827"
+                },
+                "encoding": {
+                  "text": {
+                    "field": "label"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "transform": [
+              {
+                "joinaggregate": [
+                  {
+                    "op": "max",
+                    "field": "v",
+                    "as": "vmax"
+                  }
+                ]
+              },
+              {
+                "filter": "datum.v == datum.vmax"
+              },
+              {
+                "calculate": "format(datum.v, '.1f') + '%, ' + utcFormat(datum.t, '%b %Y')",
+                "as": "label"
+              }
+            ],
+            "layer": [
+              {
+                "mark": {
+                  "type": "point",
+                  "filled": true,
+                  "size": 50,
+                  "color": "#111827",
+                  "opacity": 1
+                }
+              },
+              {
+                "mark": {
+                  "type": "text",
+                  "dy": -14,
+                  "dx": 6,
+                  "align": "right",
+                  "fontSize": 12,
+                  "fontWeight": "bold",
+                  "color": "#111827"
+                },
+                "encoding": {
+                  "text": {
+                    "field": "label"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+# Refresh workflow for a living dataset (Commons dataset standard, rules 7 and 15).
+# Template: https://github.com/datasets/datapressr/blob/main/templates/commons-dataset/.github/workflows/update.yml
+# Fill in the build step; keep the gate between the build and the commit. The
+# gate (datasets/datapressr scripts/data-gate.mjs) fails the job, so nothing is
+# committed, when the new data is missing, empty, an error page, shrunk below
+# 80% of what is published, or has a different header. On green it commits to
+# main: no review branch and no issue for a person to approve. A frozen dataset
+# deletes this file.
+name: update
+on:
+  schedule:
+    - cron: "37 14 11,21 * *"   # 11th and 21st, 14:37 UTC; BLS publishes the jobs report early each month, usually the first Friday
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and build
+        id: build
+        run: python3 scripts/build.py
+      - uses: datasets/datapressr/.github/actions/data-gate@main
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data/ datapackage.json; then echo "Data unchanged"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ datapackage.json
+          git commit -m "Update data"
+          git push
+      - name: Open an issue if a peak quoted on the page has moved
+        if: steps.build.outputs.stale
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STALE: ${{ steps.build.outputs.stale }}
+        run: |
+          set -euo pipefail
+          title="Page text needs updating: a quoted peak has moved"
+          if [ "$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq length)" = 0 ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$STALE. Update the README, the chart title and description in datapackage.json, and stale_headlines in scripts/build.py."
+          fi
