@@ -516,7 +516,7 @@
               {
                 "mark": {
                   "type": "text",
-                  "dy": 26,
+                  "dy": -40,
                   "dx": 0,
                   "align": "right",
                   "fontSize": 12,
