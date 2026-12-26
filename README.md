@@ -5,7 +5,7 @@ In 1948 a third of American women were working or looking for work, against 87% 
 - **The gap between men and women has shrunk from 55 points to about 10.** It has been about 10 points since 2024.
 - **Women's rate peaked at 60.3% in April 2000** and has been below 60% since April 2001. It passed 50% for the first time in June 1978.
 - **Women aged 25 to 54 are above their 2000 peak**: about 78% in 2026, against 77.3% in April 2000. So the fall in the rate for all women since 2000 did not come from women in their main working years.
-- **Men have been leaving for seventy years, and not only because more are retired.** Among men aged 25 to 54 the rate fell from 97% in 1948 to 89% in November 2026.
+- **Fewer men work or look for work, and not only because more are retired.** Among men aged 25 to 54 the rate fell from 97% in 1948 to 88% in 2014. It dipped again in the pandemic and was back at 89% in November 2026.
 
 ## Data
 
